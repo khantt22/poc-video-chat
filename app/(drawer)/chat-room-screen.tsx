@@ -27,11 +27,9 @@ export default function ChatRoomScreen() {
   const roomIdStr = Array.isArray(roomId) ? roomId[0] : roomId;
   const usernameStr = Array.isArray(username) ? username[0] : username;
 
-  // ✅ Listener defined outside useEffect so it can be removed correctly
   const chatRoomMessageListener = {
     onMessagesReceived: (msgs: ChatMessage[]) => {
       msgs.forEach((msg) => {
-        // ✅ Ensure only chat room messages are handled
         if (msg.chatType === 2 && msg.body.type === ChatMessageType.TXT) {
           const body = msg.body as ChatTextMessageBody;
           setMessages((prev) => [...prev, `${msg.from}: ${body.content}`]);
