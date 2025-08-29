@@ -35,7 +35,15 @@
           "backgroundColor": "#ffffff"
         }
       ],
-      "react-native-video"
+      "react-native-video",
+      "react-native-compressor",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow App to access your videos",
+          "cameraPermission": "Allow App to access your camera"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

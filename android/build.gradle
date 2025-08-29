@@ -1,42 +1,53 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 
-buildscript {
-  repositories {
-    google()
-    mavenCentral()
-  }
-  dependencies {
-    classpath('com.android.tools.build:gradle')
-    classpath('com.facebook.react:react-native-gradle-plugin')
-    classpath('org.jetbrains.kotlin:kotlin-gradle-plugin')
-  }
+// Patch PATH to include Node path if needed
+def nodePath = System.getProperty("org.gradle.project.node_path")
+if (nodePath != null && !System.env.PATH.contains(nodePath)) {
+    System.env.PATH = "${System.env.PATH}:${nodePath}"
 }
 
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath("com.android.tools.build:gradle:8.1.1")
+        classpath("com.facebook.react:react-native-gradle-plugin")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:1.8.21")
+    }
+}
+
+// Locate React Native Android directory dynamically
 def reactNativeAndroidDir = new File(
-  providers.exec {
-    workingDir(rootDir)
-    commandLine("node", "--print", "require.resolve('react-native/package.json')")
-  }.standardOutput.asText.get().trim(),
-  "../android"
+    providers.exec {
+        workingDir(rootDir)
+        commandLine("node", "--print", "require.resolve('react-native/package.json')")
+    }.standardOutput.asText.get().trim(),
+    "../android"
 )
 
 allprojects {
-  repositories {
+    repositories {   
+        // AndroidVideoCache build files
+        maven {
+            url "$rootDir/../node_modules/react-native-video-cache/android/libs"
+        }
 
-    maven {
-            url "$rootDir/../node_modules/react-native-video-cache/android/libs" // <- build files for AndroidVideoCache
+        // React Native sources and binaries from npm
+        maven {
+            url(reactNativeAndroidDir)
         }
         
-    maven {
-      // All of React Native (JS, Obj-C sources, Android binaries) is installed from npm
-      url(reactNativeAndroidDir)
+        google()
+        mavenCentral()
+        maven { url "https://www.jitpack.io" }
+        flatDir {
+            dirs "$rootDir/libs"
+        }
     }
+} 
 
-    google()
-    mavenCentral()
-    maven { url 'https://www.jitpack.io' }
-  }
-}
-
+// Apply project-level plugins
 apply plugin: "expo-root-project"
 apply plugin: "com.facebook.react.rootproject"
